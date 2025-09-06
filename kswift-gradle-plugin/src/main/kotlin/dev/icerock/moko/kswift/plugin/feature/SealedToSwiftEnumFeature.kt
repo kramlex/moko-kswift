@@ -18,10 +18,11 @@ import io.outfoxx.swiftpoet.PropertySpec
 import io.outfoxx.swiftpoet.TypeName
 import io.outfoxx.swiftpoet.TypeSpec
 import io.outfoxx.swiftpoet.TypeVariableName
-import kotlinx.metadata.ClassName
-import kotlinx.metadata.Flag
-import kotlinx.metadata.KmClass
 import java.util.Locale
+import kotlin.metadata.ClassName
+import kotlin.metadata.KmClass
+import kotlin.metadata.kind
+import kotlin.metadata.visibility
 import kotlin.reflect.KClass
 
 class SealedToSwiftEnumFeature(
@@ -36,7 +37,7 @@ class SealedToSwiftEnumFeature(
         val kotlinFrameworkName: String = processorContext.framework.baseName
         val kmClass: KmClass = featureContext.clazz
 
-        if (Flag.IS_PUBLIC(kmClass.flags).not()) return
+        if (kmClass.visibility != kotlin.metadata.Visibility.PUBLIC) return
 
         val sealedCases: List<EnumCase> = buildEnumCases(kotlinFrameworkName, featureContext)
         if (sealedCases.isEmpty()) return
@@ -131,7 +132,7 @@ class SealedToSwiftEnumFeature(
             val sealedClass: KmClass = featureContext.parentContext
                 .fragment.classes.first { it.name == sealedClassName }
 
-            if (Flag.IS_PUBLIC(sealedClass.flags).not()) return@mapNotNull null
+            if (sealedClass.visibility != kotlin.metadata.Visibility.PUBLIC) return@mapNotNull null
 
             buildEnumCase(kotlinFrameworkName, featureContext, sealedClassName, sealedClass)
         }
@@ -147,9 +148,10 @@ class SealedToSwiftEnumFeature(
         val name: String = if (subclassName.startsWith(kmClass.name)) {
             subclassName.removePrefix(kmClass.name).removePrefix(".")
         } else subclassName.removePrefix(kmClass.name.substringBeforeLast("/")).removePrefix("/")
+        @Suppress("DEPRECATION")
         val decapitalizedName: String = name.decapitalize(Locale.ROOT)
 
-        val isObject: Boolean = Flag.Class.IS_OBJECT(sealedCaseClass.flags)
+        val isObject: Boolean = sealedCaseClass.kind == kotlin.metadata.ClassKind.OBJECT
         val caseArg = sealedCaseClass.getDeclaredTypeNameWithGenerics(
             kotlinFrameworkName = kotlinFrameworkName,
             classes = featureContext.kLibClasses

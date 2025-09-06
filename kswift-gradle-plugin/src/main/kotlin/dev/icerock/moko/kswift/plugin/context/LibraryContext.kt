@@ -4,8 +4,9 @@
 
 package dev.icerock.moko.kswift.plugin.context
 
-import kotlinx.metadata.KmAnnotation
 import kotlinx.metadata.klib.KlibModuleMetadata
+import kotlin.metadata.KmAnnotation
+
 
 data class LibraryContext(
     val metadata: KlibModuleMetadata

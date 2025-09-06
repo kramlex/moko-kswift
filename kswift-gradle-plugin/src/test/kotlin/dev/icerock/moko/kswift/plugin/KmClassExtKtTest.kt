@@ -4,7 +4,7 @@
 
 package dev.icerock.moko.kswift.plugin
 
-import kotlinx.metadata.KmClass
+import kotlin.metadata.KmClass
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals

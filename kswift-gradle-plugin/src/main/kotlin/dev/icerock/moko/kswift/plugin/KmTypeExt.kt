@@ -20,10 +20,10 @@ import io.outfoxx.swiftpoet.UINT64
 import io.outfoxx.swiftpoet.VOID
 import io.outfoxx.swiftpoet.parameterizedBy
 import kotlinx.metadata.ClassName
-import kotlinx.metadata.Flag
-import kotlinx.metadata.KmClassifier
-import kotlinx.metadata.KmType
-import kotlinx.metadata.KmTypeProjection
+import kotlin.metadata.KmClassifier
+import kotlin.metadata.KmType
+import kotlin.metadata.KmTypeProjection
+import kotlin.metadata.isNullable
 
 @Suppress("ReturnCount")
 fun KmType.toTypeName(
@@ -200,7 +200,7 @@ fun KmType.shouldUseKotlinTypeWhenHandlingOptionalType(): Boolean =
     if (classifier.toString().contains("kotlin/String")) {
         false
     } else {
-        Flag.Type.IS_NULLABLE(flags)
+        isNullable
     }
 
 fun KmType.shouldUseKotlinTypeWhenHandlingCollections(): Boolean =

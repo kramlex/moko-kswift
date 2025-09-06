@@ -10,8 +10,8 @@ import dev.icerock.moko.kswift.plugin.context.LibraryContext
 import dev.icerock.moko.kswift.plugin.context.PackageFunctionContext
 import dev.icerock.moko.kswift.plugin.feature.PlatformExtensionFunctionsFeature
 import io.outfoxx.swiftpoet.ExtensionSpec
-import kotlinx.metadata.KmClassifier
 import kotlinx.metadata.klib.KlibModuleMetadata
+import kotlin.metadata.KmClassifier
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -153,6 +153,9 @@ class PlatformExtensionsTest {
                 doc = "test doc"
             )
 
+        println("KEK")
+        println(extensionSpec.toString().trim())
+
         assertEquals(
             expected =
             """
@@ -162,7 +165,7 @@ class PlatformExtensionsTest {
        * test doc
        */
       @discardableResult
-      public func setEventHandler<T : UIKit.UIControl>(event: Swift.UInt64, lambda: @escaping (T) -> Swift.Void) -> shared.Closeable {
+      public func setEventHandler<T : UIControl>(event: Swift.UInt64, lambda: @escaping (T) -> Swift.Void) -> shared.Closeable {
         return UIControlExtKt.setEventHandler(self, event: event, lambda: lambda as! (UIKit.UIControl) -> Swift.Void)
       }
     

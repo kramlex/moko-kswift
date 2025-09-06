@@ -4,8 +4,9 @@
 
 package dev.icerock.moko.kswift.plugin
 
-import kotlinx.metadata.KmAnnotation
-import kotlinx.metadata.KmAnnotationArgument
+import kotlin.metadata.KmAnnotation
+import kotlin.metadata.KmAnnotationArgument
+
 
 fun List<KmAnnotation>.findByClassName(annotation: KSwiftRuntimeAnnotations): KmAnnotation? {
     return findByClassName(annotation.className)

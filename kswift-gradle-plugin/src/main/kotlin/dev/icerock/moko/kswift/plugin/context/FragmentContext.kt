@@ -4,9 +4,10 @@
 
 package dev.icerock.moko.kswift.plugin.context
 
-import kotlinx.metadata.KmAnnotation
-import kotlinx.metadata.KmModuleFragment
 import kotlinx.metadata.klib.moduleFragmentFiles
+import kotlin.metadata.KmAnnotation
+import kotlin.metadata.internal.common.KmModuleFragment
+
 
 data class FragmentContext(
     override val parentContext: LibraryContext,

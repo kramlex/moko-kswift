@@ -4,7 +4,6 @@
 
 rootProject.name = "moko-kswift"
 
-enableFeaturePreview("VERSION_CATALOGS")
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 dependencyResolutionManagement {
@@ -17,6 +16,3 @@ dependencyResolutionManagement {
 includeBuild("kswift-gradle-plugin")
 
 include(":kswift-runtime")
-include(":sample:android-app")
-include(":sample:mpp-library")
-include(":sample:mpp-library-pods")

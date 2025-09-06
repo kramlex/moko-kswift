@@ -24,15 +24,16 @@ import io.outfoxx.swiftpoet.ParameterizedTypeName
 import io.outfoxx.swiftpoet.TypeName
 import io.outfoxx.swiftpoet.TypeVariableName
 import io.outfoxx.swiftpoet.TypeVariableName.Bound.Constraint
-import kotlinx.metadata.Flag
-import kotlinx.metadata.KmClass
-import kotlinx.metadata.KmClassifier
-import kotlinx.metadata.KmFunction
-import kotlinx.metadata.KmType
-import kotlinx.metadata.KmValueParameter
-import kotlinx.metadata.KmVariance
 import kotlinx.metadata.klib.annotations
 import kotlinx.metadata.klib.file
+import kotlin.metadata.KmClass
+import kotlin.metadata.KmClassifier
+import kotlin.metadata.KmFunction
+import kotlin.metadata.KmType
+import kotlin.metadata.KmValueParameter
+import kotlin.metadata.KmVariance
+import kotlin.metadata.kind
+import kotlin.metadata.visibility
 import kotlin.reflect.KClass
 
 class PlatformExtensionFunctionsFeature(
@@ -120,7 +121,8 @@ class PlatformExtensionFunctionsFeature(
         @Suppress("ReturnCount")
         fun read(context: PackageFunctionContext, moduleName: String): Data? {
             val func: KmFunction = context.func
-            if (Flag.IS_PUBLIC(func.flags).not()) return null
+
+            if (func.visibility != kotlin.metadata.Visibility.PUBLIC) return null
 
             val receiver: KmType = func.receiverParameterType ?: return null
 
@@ -244,7 +246,7 @@ class PlatformExtensionFunctionsFeature(
             val clazz: KmClass = context.classes.firstOrNull { it.name == className }
                 ?: return PlatformClassTypeName.Normal(declaredTypeName)
 
-            val isInterface: Boolean = Flag.Class.IS_INTERFACE(clazz.flags)
+            val isInterface: Boolean = clazz.kind == kotlin.metadata.ClassKind.INTERFACE
             return if (!isInterface) null
             else PlatformClassTypeName.Normal(declaredTypeName)
         }
@@ -275,7 +277,7 @@ class PlatformExtensionFunctionsFeature(
 
                         val isWithoutGenerics =
                             classes.firstOrNull { it.name == paramClassName }?.let {
-                                Flag.Class.IS_INTERFACE(it.flags)
+                                it.kind == kotlin.metadata.ClassKind.INTERFACE
                             } ?: false
 
                         if (isWithoutGenerics) type.rawType

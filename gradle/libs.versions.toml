@@ -1,20 +1,27 @@
 [versions]
-kotlinVersion = "1.6.10"
-androidAppCompatVersion = "1.2.0"
-materialDesignVersion = "1.0.0"
-androidLifecycleVersion = "2.1.0"
+kotlinVersion = "2.2.0"
+agp = "8.7.3"
+#noinspection GradleDependency
+android-compileSdk = "35"
+android-minSdk = "24"
+#noinspection OldTargetApi
+android-targetSdk = "35"
+androidAppCompatVersion = "1.7.1"
+materialDesignVersion = "1.13.0"
+androidLifecycleVersion = "2.2.0"
 androidCoreTestingVersion = "2.1.0"
-coroutinesVersion = "1.6.0-native-mt"
+coroutinesVersion = "1.10.2"
 mokoTestVersion = "0.4.0"
 mokoKSwiftVersion = "0.7.0"
 
 mokoMvvmVersion = "0.11.0"
 mokoResourcesVersion = "0.16.2"
 
-kotlinxMetadataKLibVersion = "0.0.1"
+kotlinxMetadataKLibVersion = "0.0.6"
+kotlinxMetadataJvmVersion = "0.0.6"
 
-kotlinPoetVersion = "1.6.0"
-swiftPoetVersion = "1.5.0"
+kotlinPoetVersion = "2.2.0"
+swiftPoetVersion = "1.6.6"
 
 [libraries]
 appCompat = { module = "androidx.appcompat:appcompat", version.ref = "androidAppCompatVersion" }
@@ -32,8 +39,9 @@ mokoResources = { module = "dev.icerock.moko:resources" , version.ref = "mokoRes
 kotlinPoet = { module = "com.squareup:kotlinpoet", version.ref = "kotlinPoetVersion" }
 swiftPoet = { module = "io.outfoxx:swiftpoet", version.ref = "swiftPoetVersion" }
 
-kotlinCompilerEmbeddable = { module = "org.jetbrains.kotlin:kotlin-compiler-embeddable", version.ref = "kotlinVersion" }
+#kotlinCompilerEmbeddable = { module = "org.jetbrains.kotlin:kotlin-compiler-embeddable", version.ref = "kotlinVersion" }
 kotlinxMetadataKLib = { module = "org.jetbrains.kotlinx:kotlinx-metadata-klib", version.ref = "kotlinxMetadataKLibVersion" }
+kotlinxMetadataJvm = { module = "org.jetbrains.kotlinx:kotlinx-metadata-jvm", version.ref = "kotlinxMetadataJvmVersion" }
 kotlinTestJUnit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlinVersion" }
 
 # gradle plugins
@@ -41,6 +49,6 @@ kotlinGradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", ver
 # we use next version of kotlin gradle plugin in gradle plugin api to support 1.6 and 1.7 both
 kotlinGradlePluginNext = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version = "1.7.0" }
 mokoGradlePlugin = { module = "dev.icerock.moko:moko-gradle-plugin", version = "0.2.0" }
-mobileMultiplatformGradlePlugin = { module = "dev.icerock:mobile-multiplatform", version = "0.14.1" }
-androidGradlePlugin = { module = "com.android.tools.build:gradle", version = "7.0.4" }
+mobileMultiplatformGradlePlugin = { module = "dev.icerock:mobile-multiplatform", version = "0.14.4" }
+androidGradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
 detektGradlePlugin = { module = "io.gitlab.arturbosch.detekt:detekt-gradle-plugin", version = "1.15.0" }

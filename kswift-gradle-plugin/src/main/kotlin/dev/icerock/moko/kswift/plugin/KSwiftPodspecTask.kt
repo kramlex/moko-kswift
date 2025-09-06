@@ -37,6 +37,7 @@ open class KSwiftPodspecTask : DefaultTask() {
     private val podspecName: String
         get() = "${projectPodspecName}Swift"
 
+    @Suppress("DEPRECATION")
     @get:Internal
     val outputCocoapodsDir: File
         get() = File(project.buildDir, "cocoapods/framework")

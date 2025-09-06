@@ -10,12 +10,13 @@ import io.outfoxx.swiftpoet.TypeName
 import io.outfoxx.swiftpoet.TypeVariableName
 import io.outfoxx.swiftpoet.parameterizedBy
 import kotlinx.metadata.ClassName
-import kotlinx.metadata.Flag
-import kotlinx.metadata.KmClass
-import kotlinx.metadata.KmConstructor
+import kotlin.metadata.KmClass
+import kotlin.metadata.KmConstructor
+import kotlin.metadata.isData
+import kotlin.metadata.kind
 
 fun KmClass.isDataClass(): Boolean {
-    return Flag.Class.IS_DATA(flags)
+    return isData
 }
 
 fun KmClass.getPrimaryConstructor(): KmConstructor = constructors.getPrimaryConstructor()
@@ -36,7 +37,7 @@ fun KmClass.getDeclaredTypeNameWithGenerics(
 ): TypeName {
     val typeVariables: List<TypeVariableName> = buildTypeVariableNames(kotlinFrameworkName)
     val haveGenerics: Boolean = typeVariables.isNotEmpty()
-    val isInterface: Boolean = Flag.Class.IS_INTERFACE(flags)
+    val isInterface: Boolean = kind == kotlin.metadata.ClassKind.INTERFACE
 
     @Suppress("SpreadOperator")
     return getDeclaredTypeName(kotlinFrameworkName, classes)
@@ -68,7 +69,7 @@ fun getSimpleName(className: ClassName, classes: List<KmClass>): String {
         val classInfo = classes.first {
             it.name == path + "/" + parts.take(idx + 1).joinToString(".")
         }
-        val isInterface: Boolean = Flag.Class.IS_INTERFACE(classInfo.flags)
+        val isInterface: Boolean = classInfo.kind == kotlin.metadata.ClassKind.INTERFACE
         val haveGenerics: Boolean = classInfo.typeParameters.isNotEmpty()
         val validForNesting = !isInterface && !haveGenerics
         validForNesting

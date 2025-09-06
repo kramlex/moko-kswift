@@ -63,7 +63,7 @@ open class KSwiftPlugin : Plugin<Project> {
         processor: KLibProcessor,
         kSwiftExtension: KSwiftExtension
     ) {
-        val linkTask: KotlinNativeLink = framework.linkTask
+        val linkTask: KotlinNativeLink = framework.linkTaskProvider.get()
         linkTask.doLast(PostProcessLinkTask(framework, processor, kSwiftExtension))
         registerPodspecTask(linkTask, kSwiftExtension)
     }

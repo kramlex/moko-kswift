@@ -10,16 +10,16 @@ buildscript {
     }
 
     dependencies {
-        classpath(libs.mobileMultiplatformGradlePlugin)
+//        classpath(libs.mobileMultiplatformGradlePlugin)
         classpath(libs.kotlinGradlePlugin)
-        classpath(libs.mokoGradlePlugin)
+//        classpath(libs.mokoGradlePlugin)
         classpath(libs.androidGradlePlugin)
         classpath(libs.detektGradlePlugin)
         classpath("dev.icerock.moko:kswift-gradle-plugin")
     }
 }
 
-apply(plugin = "dev.icerock.moko.gradle.publication.nexus")
+//apply(plugin = "dev.icerock.moko.gradle.publication.nexus")
 val mokoVersion = libs.versions.mokoKSwiftVersion.get()
 allprojects {
     group = "dev.icerock.moko"
@@ -27,6 +27,6 @@ allprojects {
 }
 
 // temporary fix for Apple Silicon (remove after 1.6.20 update)
-rootProject.plugins.withType<org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootPlugin> {
-    rootProject.the<org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootExtension>().nodeVersion = "16.0.0"
-}
+//rootProject.plugins.withType<org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootPlugin> {
+//    rootProject.the<org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsRootExtension>().nodeVersion = "16.0.0"
+//}

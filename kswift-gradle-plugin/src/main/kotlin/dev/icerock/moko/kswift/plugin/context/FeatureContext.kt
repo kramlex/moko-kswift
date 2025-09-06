@@ -4,7 +4,8 @@
 
 package dev.icerock.moko.kswift.plugin.context
 
-import kotlinx.metadata.KmAnnotation
+import kotlin.metadata.KmAnnotation
+
 
 abstract class FeatureContext {
     fun visit(action: (FeatureContext) -> Unit) {

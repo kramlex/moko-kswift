@@ -4,13 +4,14 @@
 
 package dev.icerock.moko.kswift.plugin.context
 
-import kotlinx.metadata.KmAnnotation
-import kotlinx.metadata.KmClass
-import kotlinx.metadata.KmFunction
-import kotlinx.metadata.KmType
-import kotlinx.metadata.KmValueParameter
 import kotlinx.metadata.klib.annotations
 import kotlinx.metadata.klib.uniqId
+import kotlin.metadata.KmAnnotation
+import kotlin.metadata.KmClass
+import kotlin.metadata.KmFunction
+import kotlin.metadata.KmType
+import kotlin.metadata.KmValueParameter
+
 
 data class PackageFunctionContext(
     override val parentContext: PackageContext,
@@ -44,7 +45,7 @@ data class PackageFunctionContext(
         get() = buildString {
             append(name)
             append(':')
-            type?.also { type ->
+            type.also { type ->
                 append(type.uniqueId)
             }
         }

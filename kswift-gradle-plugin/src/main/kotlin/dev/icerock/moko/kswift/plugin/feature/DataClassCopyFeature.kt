@@ -20,7 +20,9 @@ import io.outfoxx.swiftpoet.ParameterSpec
 import io.outfoxx.swiftpoet.TypeSpec
 import io.outfoxx.swiftpoet.TypeVariableName
 import kotlinx.metadata.Flag
-import kotlinx.metadata.KmClass
+import kotlin.metadata.KmClass
+import kotlin.metadata.isNullable
+import kotlin.metadata.visibility
 import kotlin.reflect.KClass
 
 /**
@@ -38,7 +40,8 @@ class DataClassCopyFeature(
         val kotlinFrameworkName: String = processorContext.framework.baseName
         val kmClass: KmClass = featureContext.clazz
 
-        if (Flag.IS_PUBLIC(kmClass.flags).not()) return
+
+        if (kmClass.visibility != kotlin.metadata.Visibility.PUBLIC) return
 
         if (kmClass.isDataClass().not()) return
 
@@ -67,7 +70,7 @@ class DataClassCopyFeature(
                         moduleName = kotlinFrameworkName,
                         isUsedInGenerics = parameterType.shouldUseKotlinTypeWhenHandlingOptionalType()
                     ).run {
-                        if (Flag.Type.IS_NULLABLE(parameterType.flags)) {
+                        if (parameterType.isNullable) {
                             makeOptional()
                         } else {
                             this

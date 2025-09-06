@@ -4,9 +4,9 @@
 
 package dev.icerock.moko.kswift.plugin
 
-import kotlinx.metadata.Flag
-import kotlinx.metadata.KmConstructor
+import kotlin.metadata.KmConstructor
+import kotlin.metadata.isSecondary
 
-fun KmConstructor.isPrimary(): Boolean = Flag.Constructor.IS_SECONDARY(flags).not()
+fun KmConstructor.isPrimary(): Boolean = isSecondary.not()
 
 fun List<KmConstructor>.getPrimaryConstructor(): KmConstructor = single { constructor -> constructor.isPrimary() }

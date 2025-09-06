@@ -5,10 +5,11 @@
 package dev.icerock.moko.kswift.plugin
 
 import kotlinx.metadata.klib.KlibModuleMetadata
-import org.jetbrains.kotlin.library.KotlinLibrary
-import org.jetbrains.kotlin.library.resolveSingleFileKlib
 import java.io.File
-import org.jetbrains.kotlin.konan.file.File as KonanFile
+import kotlin.metadata.internal.library.CompilerSingleFileKlibResolveStrategy
+import kotlin.metadata.internal.library.KotlinLibrary
+import kotlin.metadata.internal.util.DummyLogger
+import kotlin.metadata.internal.konan.file.File as KonanFile
 
 class KotlinMetadataLibraryProvider(
     private val library: KotlinLibrary
@@ -27,7 +28,8 @@ class KotlinMetadataLibraryProvider(
             check(libraryPath.exists()) { "Library does not exist: $libraryPath" }
 
             val libraryKonanFile = KonanFile(libraryPath.absolutePath)
-            val library = resolveSingleFileKlib(libraryKonanFile)
+
+            val library: KotlinLibrary = CompilerSingleFileKlibResolveStrategy.resolve(libraryKonanFile, DummyLogger)// resolveSingleFileKlib(libraryKonanFile)
 
             return KlibModuleMetadata.read(KotlinMetadataLibraryProvider(library))
         }
