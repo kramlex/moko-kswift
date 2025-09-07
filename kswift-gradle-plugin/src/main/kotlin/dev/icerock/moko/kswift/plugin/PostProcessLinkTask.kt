@@ -4,37 +4,62 @@
 
 package dev.icerock.moko.kswift.plugin
 
-import org.gradle.api.Action
-import org.gradle.api.Task
+import org.gradle.api.DefaultTask
+import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.provider.Property
+import org.gradle.api.provider.ListProperty
+import org.gradle.api.tasks.*
+import org.gradle.work.DisableCachingByDefault
 import org.jetbrains.kotlin.gradle.plugin.mpp.Framework
-import org.jetbrains.kotlin.gradle.tasks.KotlinNativeLink
-import java.io.File
 
-internal class PostProcessLinkTask(
-    private val framework: Framework,
-    private val processor: KLibProcessor,
-    private val kSwiftExtension: KSwiftExtension,
-) : Action<Task> {
+@DisableCachingByDefault(because = "Depends on kotlin.reflect via processor/extension; post step only")
+abstract class KSwiftPostProcessTask : DefaultTask() {
 
-    override fun execute(task: Task) {
-        val linkTask: KotlinNativeLink = task as KotlinNativeLink
+    @get:Input
+    abstract val frameworkName: Property<String>
 
-        val kotlinFrameworkName = framework.baseName
-        val swiftFrameworkName = "${kotlinFrameworkName}Swift"
-        val outputDir = File(framework.outputDirectory, swiftFrameworkName)
-        outputDir.deleteRecursively()
+    @get:OutputDirectory
+    abstract val swiftOutputDir: DirectoryProperty
 
-        linkTask.inputs.files
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val klibs: ConfigurableFileCollection
+
+    @get:Input
+    abstract val includedLibs: ListProperty<String>
+
+    @get:Input
+    abstract val excludedLibs: ListProperty<String>
+
+    @get:Internal
+    @field:Transient
+    lateinit var frameworkObj: Framework
+
+    @get:Internal
+    @field:Transient
+    lateinit var processor: KLibProcessor
+
+    @TaskAction
+    fun run() {
+        val outDir = swiftOutputDir.get().asFile
+        outDir.deleteRecursively()
+        outDir.mkdirs()
+
+        val include = includedLibs.orNull ?: emptyList()
+        val exclude = excludedLibs.orNull ?: emptyList()
+
+        klibs.files.asSequence()
             .filter { it.extension == "klib" }
-            .filter { file ->
-                val name = file.nameWithoutExtension
-                if (kSwiftExtension.includedLibs.isNotEmpty()) {
-                    if (kSwiftExtension.includedLibs.contains(name).not()) return@filter false
-                }
-                kSwiftExtension.excludedLibs.contains(name).not()
-            }
-            .forEach { library ->
-                processor.processFeatureContext(library, outputDir, framework)
+            .also { println(it.toList().map { it.path }) }
+            .filter { include.isEmpty() || it.nameWithoutExtension in include }
+            .filter { it.nameWithoutExtension !in exclude }
+            .forEach { lib ->
+                processor.processFeatureContext(
+                    library = lib,
+                    outputDir = outDir,
+                    framework = frameworkObj
+                )
             }
     }
 }

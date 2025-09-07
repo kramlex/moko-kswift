@@ -14,6 +14,7 @@ import org.jetbrains.kotlin.gradle.plugin.KotlinMultiplatformPluginWrapper
 import org.jetbrains.kotlin.gradle.plugin.mpp.Framework
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinNativeLink
+import java.io.File
 
 @Suppress("unused")
 open class KSwiftPlugin : Plugin<Project> {
@@ -33,39 +34,74 @@ open class KSwiftPlugin : Plugin<Project> {
                 val multiplatformExtension = target.extensions
                     .getByType(pluginWrapper.projectExtensionClass)
 
-                applyToKotlinMultiplatform(multiplatformExtension, processor, extension)
+                applyToKotlinMultiplatform(multiplatformExtension, processor, extension, target)
             }
     }
 
     private fun applyToKotlinMultiplatform(
         extension: KotlinMultiplatformExtension,
         processor: KLibProcessor,
-        kSwiftExtension: KSwiftExtension
+        kSwiftExtension: KSwiftExtension,
+        project: Project,
     ) {
         extension.targets
             .withType<KotlinNativeTarget>()
             .matching { it.konanTarget.family.isAppleFamily }
-            .configureEach { applyToAppleTarget(it, processor, kSwiftExtension) }
+            .configureEach { applyToAppleTarget(it, processor, kSwiftExtension, project) }
     }
 
     private fun applyToAppleTarget(
         target: KotlinNativeTarget,
         processor: KLibProcessor,
-        kSwiftExtension: KSwiftExtension
+        kSwiftExtension: KSwiftExtension,
+        project: Project,
     ) {
         target.binaries
             .withType<Framework>()
-            .configureEach { applyToAppleFramework(it, processor, kSwiftExtension) }
+            .configureEach { applyToAppleFramework(it, processor, kSwiftExtension, project) }
     }
 
     private fun applyToAppleFramework(
         framework: Framework,
         processor: KLibProcessor,
-        kSwiftExtension: KSwiftExtension
+        kSwiftExtension: KSwiftExtension,
+        project: Project,
     ) {
-        val linkTask: KotlinNativeLink = framework.linkTaskProvider.get()
-        linkTask.doLast(PostProcessLinkTask(framework, processor, kSwiftExtension))
-        registerPodspecTask(linkTask, kSwiftExtension)
+        val linkProvider = framework.linkTaskProvider
+
+        val post = project.tasks.register(
+            "${linkProvider.name}KswiftPost",
+            KSwiftPostProcessTask::class.java
+        ) { t ->
+            t.group = "kswift"
+            t.notCompatibleWithConfigurationCache("Uses kotlin.reflect via KSwift extension/features")
+            t.frameworkName.set(framework.baseName)
+            t.swiftOutputDir.set(
+                t.project.layout.dir(
+                    t.project.provider {
+                        File(
+                            framework.outputDirectory,
+                            "${framework.baseName}Swift"
+                        )
+                    }
+                )
+            )
+            // входные .klib напрямую из inputs линк-таски (провайдером)
+            t.klibs.from(linkProvider.map { it.inputs.files })
+
+            // снимки фильтров — безопасные inputs
+            t.includedLibs.set(t.project.provider { kSwiftExtension.includedLibs.toList() })
+            t.excludedLibs.set(t.project.provider { kSwiftExtension.excludedLibs.toList() })
+
+            // «живые» ссылки кладём в поля — это ок, т.к. CC для этой таски отключен
+            t.frameworkObj = framework
+            t.processor = processor
+        }
+
+        // порядок: сначала линковка, потом пост-обработка
+        linkProvider.configure { it.finalizedBy(post) }
+
+        registerPodspecTask(linkProvider.get(), kSwiftExtension)
     }
 
     private fun registerPodspecTask(

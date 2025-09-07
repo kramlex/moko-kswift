@@ -42,6 +42,7 @@ dependencies {
 
     api(libs.swiftPoet)
     api(libs.kotlinxMetadataKLib)
+    api(libs.utilKlibMetadata)
     api(libs.kotlinxMetadataJvm)
 
 //    testImplementation(libs.kotlinTestJUnit)
